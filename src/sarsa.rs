@@ -3,6 +3,7 @@ use tch::{nn, Kind, Tensor};
 use rand::{rng, Rng};
 use tch::nn::{Module, OptimizerConfig};
 use crate::cartpole::CartPole;
+use crate::logger::Logger;
 
 pub struct SarsaAgent {
     alpha: f64, // learning rate
@@ -39,9 +40,8 @@ impl SarsaAgent {
 
     }
 
-    fn select_action(&self, state: &Vec<f64>, greedy: bool) -> usize {
-        // Epsilon-greedy action selection
-        if !greedy && rand::random::<f64>() < self.epsilon {
+    fn select_action(&mut self, state: &Vec<f64>) -> usize {
+        if rand::random::<f64>() < self.epsilon {
             return rng().random_range(0..=1);
         }
 
@@ -85,22 +85,24 @@ impl SarsaAgent {
         // println!("Loss: {}", loss.double_value(&[]));
     }
 
-    pub(crate) fn train(&mut self, episodes: usize, mut env: CartPole) {
-
+    pub fn train(&mut self, episodes: usize, mut env: CartPole, mut logger: Option<&mut Logger>) {
         let mut latest_averate_reward = 0.0;
 
         for episode in 0..episodes {
+            
+            self.epsilon = self.epsilon * 0.994;
+            
             let mut state = env.reset();
             let mut done = false;
             let mut total_reward = 0.0;
 
-            if episode % 100 == 0 {
+            if episode != 0 && episode % 100 == 0 {
                 println!("Episode: {}, Average Reward: {}", episode, latest_averate_reward / 100f64);
                 latest_averate_reward = 0.0;
             }
 
             while !done {
-                let action = self.select_action(&state, env.gym_rs_cartpole.render_mode == RenderMode::Human);
+                let action = self.select_action(&state);
                 let (reward, next_state, d) = env.step(action);
                 done = d;
 
@@ -108,6 +110,10 @@ impl SarsaAgent {
 
                 state = next_state;
                 total_reward += reward;
+            }
+            
+            if let Some(ref mut logger) = logger {
+                logger.log(episode as u32, total_reward);
             }
 
             latest_averate_reward += total_reward;
