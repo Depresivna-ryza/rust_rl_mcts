@@ -89,9 +89,8 @@ impl SarsaAgent {
         let mut latest_averate_reward = 0.0;
 
         for episode in 0..episodes {
-            
             self.epsilon = self.epsilon * 0.994;
-            
+
             let mut state = env.reset();
             let mut done = false;
             let mut total_reward = 0.0;
@@ -111,7 +110,7 @@ impl SarsaAgent {
                 state = next_state;
                 total_reward += reward;
             }
-            
+
             if let Some(ref mut logger) = logger {
                 logger.log(episode as u32, total_reward);
             }
