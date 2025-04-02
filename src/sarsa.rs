@@ -1,3 +1,4 @@
+use gym_rs::utils::renderer::RenderMode;
 use tch::{nn, Kind, Tensor};
 use rand::{rng, Rng};
 use tch::nn::{Module, OptimizerConfig};
@@ -38,9 +39,9 @@ impl SarsaAgent {
 
     }
 
-    fn select_action(&self, state: &Vec<f64>) -> usize {
+    fn select_action(&self, state: &Vec<f64>, greedy: bool) -> usize {
         // Epsilon-greedy action selection
-        if rand::random::<f64>() < self.epsilon {
+        if !greedy && rand::random::<f64>() < self.epsilon {
             return rng().random_range(0..=1);
         }
 
@@ -99,7 +100,7 @@ impl SarsaAgent {
             }
 
             while !done {
-                let action = self.select_action(&state);
+                let action = self.select_action(&state, env.gym_rs_cartpole.render_mode == RenderMode::Human);
                 let (reward, next_state, d) = env.step(action);
                 done = d;
 
