@@ -15,6 +15,8 @@ pub struct Logger {
     method_name: String,
 }
 
+const PLOTS_DIR: &str = "mcrs2/plots/";
+
 impl Logger {
     pub fn new(method_name: &str) -> Self {
         Self { data: Vec::new(), method_name: method_name.to_string() }
@@ -48,7 +50,7 @@ impl Logger {
         plot.add_trace(trace);
 
         let datetime = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
-        let filename = format!("plots/{}-{}.png", self.method_name, datetime);
+        let filename = format!("{}/{}-{}.png", PLOTS_DIR, self.method_name, datetime);
         // plot.write_image(&filename, 800, 600, plotly::ImageFormat::PNG).unwrap();
         
         plot.write_image(&filename, ImageFormat::PNG, 800, 600, 1.);
@@ -70,7 +72,7 @@ impl Logger {
         plot.add_trace(trace);
 
         let datetime = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
-        let filename = format!("plots/{}-smoothed-{}.png", self.method_name, datetime);
+        let filename = format!("{}/{}-{}-SMOOTH.png", PLOTS_DIR, self.method_name, datetime);
         
         plot.write_image(&filename, ImageFormat::PNG, 800, 600, 1.);
     }
@@ -94,7 +96,7 @@ impl Logger {
         plot.add_trace(trace);
 
         let datetime = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
-        let filename = format!("plots/{}-smoothed-{}.png", self.method_name, datetime);
+        let filename = format!("{}/{}-{}-EXTRASMOOTH.png", PLOTS_DIR, self.method_name, datetime);
 
         plot.write_image(&filename, ImageFormat::PNG, 800, 600, 1.);
     }
