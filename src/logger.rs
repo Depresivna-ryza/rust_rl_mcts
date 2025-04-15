@@ -4,18 +4,20 @@ use plotly::{Plot, Scatter, common::Mode, ImageFormat};
 use std::fs;
 use chrono::Local;
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 struct RLDataPoint {
     episode: u32,
     reward: f64,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Logger {
     data: Vec<RLDataPoint>,
     method_name: String,
 }
 
 const PLOTS_DIR: &str = "mcrs2/plots/";
+
 
 impl Logger {
     pub fn new(method_name: &str) -> Self {
@@ -50,7 +52,7 @@ impl Logger {
         plot.add_trace(trace);
 
         let datetime = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
-        let filename = format!("{}/{}-{}.png", PLOTS_DIR, self.method_name, datetime);
+        let filename = format!("{}/{}-{}.png", PLOTS_DIR, datetime, self.method_name);
         // plot.write_image(&filename, 800, 600, plotly::ImageFormat::PNG).unwrap();
         
         plot.write_image(&filename, ImageFormat::PNG, 800, 600, 1.);
@@ -72,7 +74,7 @@ impl Logger {
         plot.add_trace(trace);
 
         let datetime = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
-        let filename = format!("{}/{}-{}-SMOOTH.png", PLOTS_DIR, self.method_name, datetime);
+        let filename = format!("{}/{}-{}-SMOOTH.png", PLOTS_DIR, datetime, self.method_name);
         
         plot.write_image(&filename, ImageFormat::PNG, 800, 600, 1.);
     }
@@ -81,10 +83,15 @@ impl Logger {
         let episodes: Vec<u32> = self.data.iter().map(|d| d.episode).collect();
         let rewards: Vec<f64> = self.data.iter().map(|d| d.reward).collect();
 
-        let smoothed_rewards: Vec<f64> = rewards.windows(window).collect::<Vec<_>>().windows(window)
-            .map( |w| {
-                let sum: f64 = w.iter().flat_map(|&x| x).sum();
-                sum / (window * window) as f64
+        let smoothed_rewards: Vec<f64> = rewards
+            .windows(2 * window)
+            .map(|w| {
+                let mut sorted: Vec<f64> = w.to_vec();
+                sorted.sort_by(|a, b| a.partial_cmp(b).unwrap()); // Sort in ascending order
+
+                let upper_half = &sorted[window..];
+                let sum: f64 = upper_half.iter().copied().sum();
+                sum / upper_half.len() as f64
             })
             .collect();
 
@@ -96,8 +103,29 @@ impl Logger {
         plot.add_trace(trace);
 
         let datetime = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
-        let filename = format!("{}/{}-{}-EXTRASMOOTH.png", PLOTS_DIR, self.method_name, datetime);
+        let filename = format!("{}/{}-{}-EXTRASMOOTH.png", PLOTS_DIR, datetime, self.method_name);
 
         plot.write_image(&filename, ImageFormat::PNG, 800, 600, 1.);
+    }
+    
+    
+    pub fn average_loggers(loggers: Vec<Logger>) -> Logger {
+        let logger = &loggers[0];
+        let mut avg_logger = Logger::new(&(logger.method_name.clone() + "-AVG"));
+        
+        let mut sum_rewards: Vec<f64>  = vec![0.0; logger.data.len()];
+        
+        for logger in loggers.iter() {
+            for (i, data_point) in logger.data.iter().enumerate() {
+                sum_rewards[i] += data_point.reward;
+            }
+        }
+        
+        for (i, data_point) in logger.data.iter().enumerate() {
+            let avg_reward = sum_rewards[i] / loggers.len() as f64;
+            avg_logger.log(data_point.episode, avg_reward);
+        }
+        
+        avg_logger
     }
 }

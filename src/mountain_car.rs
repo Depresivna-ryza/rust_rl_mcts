@@ -83,4 +83,20 @@ impl Environment for MountainCar {
     fn step(&mut self, action: usize) -> (f64, Vec<f64>, bool) {
         self.step(action)
     }
+
+    fn state_dim(&self) -> usize {
+        2
+    }
+
+    fn action_dim(&self) -> usize {
+        3
+    }
+    
+    fn env_string(&self) -> String {
+        "MountainCar".to_string()
+    }
+    
+    fn simulate_step(&self, state: Vec<f64>, action: usize) -> (f64, Vec<f64>, bool) {
+        unimplemented!()
+    }
 }
