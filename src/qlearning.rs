@@ -31,7 +31,7 @@ impl QLearningAgent {
             .add(nn::linear(vs.root() / "layer3", 4, env.action_dim() as i64, Default::default()));
 
         QLearningAgent {
-            epsilon_soft : 0.3,
+            epsilon_soft : 0.6,
             nn,
             opt: nn::Adam::default().build(&vs, 0.001).unwrap(),
             env,
@@ -69,7 +69,7 @@ impl QLearningAgent {
         for episode_i in 0..episodes {
             if self.epsilon_soft > 0.01 {
                 // Decay epsilon
-                self.epsilon_soft *= 0.999;
+                self.epsilon_soft *= 0.9995;
             }
 
             let mut state = self.env.reset();
@@ -92,8 +92,7 @@ impl QLearningAgent {
 
                 // Compute Q-values
                 let q_values = self.forward(&state_tensor);
-                
-                
+
                 // Compute target Q-value
                 let target = match self.agent_type {
                     AgentType::Sarsa => {
@@ -107,8 +106,6 @@ impl QLearningAgent {
                         if d {
                             Tensor::from(reward)
                         } else {
-                            
-                            
                             // println!("--------------------");
                             // 
                             // println!("{:?}", self.forward(&next_state_tensor));
@@ -149,8 +146,9 @@ impl QLearningAgent {
             }
 
             latest_averate_reward += total_reward;
-            if episode_i != 0 && episode_i % 42 == 13 {
-                println!("Episode: {}, Average Reward: {}, Epsilon: {}", episode_i, latest_averate_reward / 100f64, self.epsilon_soft);
+            const PRINT_INTERVAL: usize = 52;
+            if episode_i != 0 && episode_i % PRINT_INTERVAL == 1 {
+                println!("Episode: {}, Average Reward: {}, Epsilon: {}", episode_i, latest_averate_reward / PRINT_INTERVAL as f64, self.epsilon_soft);
                 latest_averate_reward = 0.0;
             }
         }

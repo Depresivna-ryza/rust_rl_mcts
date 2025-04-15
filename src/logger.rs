@@ -17,6 +17,7 @@ pub struct Logger {
 }
 
 const PLOTS_DIR: &str = "mcrs2/plots/";
+const RESULTS_DIR: &str = "mcrs2/results/";
 
 
 impl Logger {
@@ -127,5 +128,22 @@ impl Logger {
         }
         
         avg_logger
+    }
+    
+    pub fn export_data(&self) -> PolarsResult<()> {
+        let mut df = df![
+            "episode" => self.data.iter().map(|d| d.episode).collect::<Vec<_>>(),
+            "reward" => self.data.iter().map(|d| d.reward).collect::<Vec<_>>(),
+        ]?;
+
+        let datetime = Local::now().format("%Y-%m-%d_%H-%M-%S").to_string();
+        let filename = format!("{}/{}-{}.csv", RESULTS_DIR, datetime, self.method_name);
+        
+        let mut file = fs::File::create(filename)?;
+        CsvWriter::new(&mut file)
+            .include_header(true)
+            .finish(&mut df)?;
+
+        Ok(())
     }
 }

@@ -8,7 +8,7 @@ use crate::environment::Environment;
 
 const MAX_ITERATIONS: usize = 1_000;
 const EXPLORATION_CONSTANT: f64 = 1.0 / consts::SQRT_2;
-const MAX_SIMULATION_DEPTH: usize= 10;
+const MAX_SIMULATION_DEPTH: usize= 5;
 
 pub struct MctsTreeNode {
     state: Vec<f64>,
@@ -35,6 +35,10 @@ impl MctsTreeNode {
             action,
             terminal_state,
         }))
+    }
+
+    pub fn get_string_type() -> String {
+        format!("MCTS-{}", MAX_ITERATIONS)
     }
 
     fn is_leaf(&self) -> bool {
