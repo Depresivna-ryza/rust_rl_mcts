@@ -162,23 +162,6 @@ impl AlphaZeroNode {
 
         best_child.unwrap().0.clone()
     }
-    //
-    // pub fn benchmark(mut env: Box<dyn Environment>) -> f64 {
-    //     let mut state = env.reset();
-    //     let mut done = false;
-    //     let mut action = Self::mcts_policy( env.as_ref(), state.clone());
-    //     let mut total_reward = 0.0;
-    //     while !done {
-    //         // Take an action and observe the result.
-    //         let (reward, next_state, d) = env.step(action);
-    //         total_reward += reward;
-    //         state = next_state;
-    //         action = Self::mcts_policy(env.as_ref(), state.clone());
-    //         done = d;
-    //     }
-    //
-    //     total_reward
-    // }
 }
 
 pub struct AlphaZeroAgent {
@@ -221,8 +204,8 @@ impl AlphaZeroAgent {
         out
     }
 
-    fn select_action(&mut self, state: &Vec<f64>) -> usize {
-        if rand::random::<f64>() < self.epsilon_soft {
+    fn select_action(&mut self, state: &Vec<f64>, greedy: bool) -> usize {
+        if !greedy && rand::random::<f64>() < self.epsilon_soft {
             return rand::rng().random_range(0..=1);
         }
 
@@ -242,14 +225,18 @@ impl AlphaZeroAgent {
                 self.epsilon_soft *= 0.995;
             }
 
+            if episode_i > episodes / 2 {
+                self.epsilon_soft = 0.00;
+            }
+
             let mut state = self.env.reset();
             let mut done = false;
-            let mut action = self.select_action(&state);
+            let mut action = self.select_action(&state, false);
             let mut total_reward = 0.0;
             while !done {
                 // Take an action and observe the result.
                 let (reward, next_state, d) = self.env.step(action);
-                let next_action = self.select_action(&next_state);
+                let next_action = self.select_action(&next_state, false);
 
                 total_reward += reward;
 
@@ -283,5 +270,22 @@ impl AlphaZeroAgent {
                 latest_averate_reward = 0.0;
             }
         }
+    }
+
+    pub fn benchmark(&mut self, mut env: Box<dyn Environment>) -> f64 {
+        let mut state = env.reset();
+        let mut done = false;
+        let mut action = self.select_action(&state, true);
+        let mut total_reward = 0.0;
+        while !done {
+            // Take an action and observe the result.
+            let (reward, next_state, d) = env.step(action);
+            total_reward += reward;
+            state = next_state;
+            action = self.select_action(&state, true);
+            done = d;
+        }
+
+        total_reward
     }
 }

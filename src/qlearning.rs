@@ -69,7 +69,11 @@ impl QLearningAgent {
         for episode_i in 0..episodes {
             if self.epsilon_soft > 0.01 {
                 // Decay epsilon
-                self.epsilon_soft *= 0.9995;
+                self.epsilon_soft *= 0.999;
+            }
+            
+            if episode_i > episodes / 2 {
+                self.epsilon_soft = 0.00;
             }
 
             let mut state = self.env.reset();

@@ -28,10 +28,10 @@ impl CartPole {
 
     pub fn reset(&mut self) -> Vec<f64> {
         let observation_bound = CartPoleObservation::new(
-            OrderedFloat(0.2),
+            OrderedFloat(0.02),
+            OrderedFloat(0.0001),
             OrderedFloat(0.001),
-            OrderedFloat(0.01),
-            OrderedFloat(0.001),
+            OrderedFloat(0.0001),
         );
         let initial_state_bounds = BoxR::new(-observation_bound, observation_bound);
         
