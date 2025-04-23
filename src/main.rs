@@ -35,7 +35,7 @@ fn main() {
 
     let mut logger = logger::Logger::new(&(agent.get_string_type() + env_string.as_str()));
 
-    agent.train(700, Some(&mut logger));
+    agent.train(1000, Some(&mut logger));
 
     // agent.train(2000, env, None);
 

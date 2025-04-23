@@ -42,10 +42,6 @@ impl AlphaZeroNode {
         }))
     }
 
-    fn is_leaf(&self) -> bool {
-        self.children.is_empty()
-    }
-
     fn is_expandable(&self) -> bool {
         self.children.len() < self.action_dim
     }
@@ -165,7 +161,6 @@ impl AlphaZeroNode {
 }
 
 pub struct AlphaZeroAgent {
-
     epsilon_soft: f64,
     state_value_nn : nn::Sequential,
     opt: nn::Optimizer,
