@@ -8,8 +8,10 @@ use rand::prelude::*;
 use rand::Rng;
 use tch::{nn, Tensor, Kind, Device};
 use tch::nn::{Module, OptimizerConfig};
+use crate::agent::Agent;
 use crate::environment::Environment;
 use crate::logger::Logger;
+use crate::qlearning::QLearningAgent;
 
 const MAX_ITERATIONS: usize = 10;
 const EXPLORATION_CONSTANT: f64 = 1.0 / consts::SQRT_2;
@@ -372,5 +374,19 @@ impl MuZeroAgent {
         }
 
         total_reward
+    }
+}
+
+impl Agent for MuZeroAgent {
+    fn get_string_type(&self) -> String {
+        self.get_string_type()
+    }
+
+    fn train(&mut self, episodes: usize, logger: Option<&mut Logger>) {
+        self.train(episodes, logger);
+    }
+
+    fn benchmark(&mut self, env: Box<dyn Environment>) -> f64 {
+        self.benchmark(env)
     }
 }

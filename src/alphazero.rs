@@ -7,8 +7,10 @@ use rand::prelude::{IndexedRandom, IteratorRandom};
 use rand::Rng;
 use tch::{nn, Tensor};
 use tch::nn::{Module, OptimizerConfig};
+use crate::agent::Agent;
 use crate::environment::Environment;
 use crate::logger::Logger;
+use crate::qlearning::QLearningAgent;
 
 const MAX_ITERATIONS: usize = 100;
 const EXPLORATION_CONSTANT: f64 = 1.0 / consts::SQRT_2;
@@ -220,8 +222,8 @@ impl AlphaZeroAgent {
                 self.epsilon_soft *= 0.995;
             }
 
-            if episode_i > episodes / 2 {
-                self.epsilon_soft = 0.00;
+            if episode_i > 3 *  episodes / 4 {
+                self.epsilon_soft = 0. ;
             }
 
             let mut state = self.env.reset();
@@ -282,5 +284,19 @@ impl AlphaZeroAgent {
         }
 
         total_reward
+    }
+}
+
+impl Agent for AlphaZeroAgent {
+    fn get_string_type(&self) -> String {
+        self.get_string_type()
+    }
+
+    fn train(&mut self, episodes: usize, logger: Option<&mut Logger>) {
+        self.train(episodes, logger);
+    }
+
+    fn benchmark(&mut self, env: Box<dyn Environment>) -> f64 {
+        self.benchmark(env)
     }
 }

@@ -1,6 +1,7 @@
 use rand::Rng;
 use tch::{nn, Kind, Tensor};
 use tch::nn::OptimizerConfig;
+use crate::agent::Agent;
 use crate::environment::Environment;
 use crate::logger::Logger;
 
@@ -173,5 +174,19 @@ impl QLearningAgent {
         }
         
         total_reward
+    }
+}
+
+impl Agent for QLearningAgent {
+    fn get_string_type(&self) -> String {
+        self.get_string_type()
+    }
+
+    fn train(&mut self, episodes: usize, logger: Option<&mut Logger>) {
+        self.train(episodes, logger);
+    }
+
+    fn benchmark(&mut self, env: Box<dyn Environment>) -> f64 {
+        self.benchmark(env)
     }
 }
