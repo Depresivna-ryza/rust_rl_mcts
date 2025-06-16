@@ -22,6 +22,15 @@ const RESULTS_DIR: &str = "mcrs2/results/";
 
 impl Logger {
     pub fn new(method_name: &str) -> Self {
+        if let Ok(true) = fs::exists(PLOTS_DIR) {
+            fs::create_dir(PLOTS_DIR).expect("Failed to create plots directory");
+        }
+
+        if let Ok(true) = fs::exists(RESULTS_DIR) {
+            fs::create_dir(RESULTS_DIR).expect("Failed to create results directory");
+        }
+
+
         Self { data: Vec::new(), method_name: method_name.to_string() }
     }
 
