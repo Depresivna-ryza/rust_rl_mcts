@@ -40,7 +40,7 @@ Each agent conforms to a common `Agent` trait, ensuring interchangeable benchmar
 
 ## Environments
 
-The framework currently works on `CartPole` and `MountainCar` 
+The framework currently mainly works on `CartPole` .`MountainCar` is also supported but the algorithms usually fail to learn any meaningful policy. The `CartPole` environment is a classic control problem where the goal is to balance a pole on a cart by moving the cart left or right.
 
 ---
 ## Results
@@ -50,15 +50,22 @@ Results were obtained by running each agent until convergence on the `CartPole` 
 
 | Agent     |  Avg Reward (10 runs) |
 | --------- |  -------------------- | 
-| QLearning |  195.6                | 
-| SARSA     |  190.3                | 
-| MCTS      |  -105.2               | 
-| AlphaZero |  198.1                | 
-| MuZero    |  -90.6                | 
+| QLearning |  1011.2                | 
+| SARSA     |  953.8               | 
+| MCTS      |  921.3                | 
+| AlphaZero |  1192.0              | 
+| MuZero    |  923.0               | 
 
 
 ## Example plots
-
+- Sarsa
+![Sarsa](mcrs2/plots/sarsa.png)
+- MCTS
+![MCTS](mcrs2/plots/mcts.png)
+- AlphaZero
+![AlphaZero](mcrs2/plots/alphazero.png)
+- MuZero
+![MuZero](mcrs2/plots/muzero.png)
 
 
 ---
