@@ -71,7 +71,7 @@ impl MountainCar {
 
         self.steps += 1;
 
-        (total_reward, obs, done || self.steps >= 600)
+        (total_reward, obs, done || self.steps >= 200)
     }
 }
 

@@ -172,6 +172,14 @@ impl MuZeroNode {
     }
 }
 
+
+
+
+/// A partial implementation of the MuZero algorithm.
+///
+/// Due to training difficulties steming from the compexity of this algorithm, this implementation is 
+/// a full MuZero, but only partial. The dynamics network is not used in the MCTS, since I could not get it 
+/// to train properly.
 pub struct MuZeroAgent {
     epsilon_soft: f64,
     action_dim: usize,
